@@ -539,11 +539,16 @@ function cp_classify_entry(array $entry): ?array
     }
 
     $host = preg_replace('/^www\./', '', strtolower((string)$p['host'])) ?? strtolower((string)$p['host']);
-    $pathLower = strtolower((string)($p['path'] ?? '') . (isset($p['query']) ? '?' . $p['query'] : ''));
+    $pathnameOnly = strtolower((string)($p['path'] ?? ''));
+    $pathLower = $pathnameOnly . (isset($p['query']) ? '?' . strtolower((string)$p['query']) : '');
     $ctx = (string)($entry['contextNorm'] ?? '');
     $line = (string)($entry['lineNorm'] ?? '');
 
     if (cp_host_matches($host, CP_IGNORED_HOSTS)) {
+        return null;
+    }
+
+    if (preg_match('/\.(?:mp3|mp4|m4a|wav|ogg|flac|aac|mov|mkv|webm|jpg|jpeg|png|webp|gif|apk|exe)$/i', $pathnameOnly)) {
         return null;
     }
 

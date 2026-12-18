@@ -534,10 +534,16 @@ function classifyPresetLink(entry) {
 
   const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
   const pathLower = (parsed.pathname + parsed.search).toLowerCase();
+  const pathnameOnly = parsed.pathname.toLowerCase();
   const ctx = entry.contextNorm || "";
   const line = entry.lineNorm || "";
 
   if (hostMatches(host, IGNORED_HOSTS)) return null;
+
+  // Abaikan file media/audio/gambar/aplikasi langsung (.mp3, .mp4, .png, .apk, dll.)
+  if (/\.(?:mp3|mp4|m4a|wav|ogg|flac|aac|mov|mkv|webm|jpg|jpeg|png|webp|gif|apk|exe)(?:$|[?#])/i.test(pathnameOnly)) {
+    return null;
+  }
 
   // Abaikan Telegram untuk jualan/order AM prem kecuali eksplisit preset/xml
   if (host === "t.me" || host === "telegram.me") {
@@ -729,11 +735,98 @@ function collectCommentTokens(node, bucket = []) {
   return bucket;
 }
 
-async function searchYouTubePreset(videoId) {
-  const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&hl=id`;
-  const watchRes = await safeFetchText(watchUrl, {}, 10000);
+function expandAttributedDescription(attrDesc) {
+  if (!attrDesc || typeof attrDesc.content !== "string") return "";
+  const content = attrDesc.content;
+  const runs = Array.isArray(attrDesc.commandRuns) ? [...attrDesc.commandRuns] : [];
+  runs.sort((a, b) => (b.startIndex ?? 0) - (a.startIndex ?? 0));
 
-  if (!watchRes.ok || !watchRes.text) {
+  let out = content;
+  for (const cr of runs) {
+    const start = cr?.startIndex;
+    const len = cr?.length;
+    const rawTarget = cr?.onTap?.innertubeCommand?.urlEndpoint?.url || "";
+    if (typeof start !== "number" || typeof len !== "number" || !rawTarget) continue;
+    if (!/^https?:\/\//i.test(rawTarget)) continue;
+    const fullUrl = unwrapRedirectUrl(rawTarget);
+    // Gunakan Array.from / code units UTF-16 (indeks YouTube memakai UTF-16 code units seperti JS String.slice)
+    out = out.slice(0, start) + fullUrl + out.slice(start + len);
+  }
+  return out;
+}
+
+function parseYouTubeNextMetadata(nextJson) {
+  let title = "";
+  let author = "";
+  let channelId = "";
+  let description = "";
+
+  function walk(node) {
+    if (!node || typeof node !== "object") return;
+    if (node.videoPrimaryInfoRenderer) {
+      const runs = node.videoPrimaryInfoRenderer.title?.runs;
+      if (Array.isArray(runs) && !title) {
+        title = runs.map((r) => r.text || "").join("");
+      }
+    }
+    if (node.videoSecondaryInfoRenderer) {
+      const sec = node.videoSecondaryInfoRenderer;
+      const owner = sec.owner?.videoOwnerRenderer;
+      if (owner) {
+        if (!author && Array.isArray(owner.title?.runs)) {
+          author = owner.title.runs.map((r) => r.text || "").join("");
+        }
+        if (!channelId && owner.navigationEndpoint?.browseEndpoint?.browseId) {
+          channelId = owner.navigationEndpoint.browseEndpoint.browseId;
+        }
+      }
+      if (!description) {
+        if (sec.attributedDescription?.content) {
+          description = expandAttributedDescription(sec.attributedDescription);
+        } else if (Array.isArray(sec.description?.runs)) {
+          description = sec.description.runs
+            .map((r) => {
+              const navUrl = r?.navigationEndpoint?.urlEndpoint?.url || "";
+              return navUrl && /^https?:\/\//i.test(navUrl) ? unwrapRedirectUrl(navUrl) : r.text || "";
+            })
+            .join("");
+        }
+      }
+    }
+    for (const k of Object.keys(node)) {
+      walk(node[k]);
+    }
+  }
+
+  walk(nextJson);
+  return { title, author, channelId, description };
+}
+
+async function searchYouTubePreset(videoId) {
+  const ytClientContext = {
+    client: {
+      clientName: "WEB",
+      clientVersion: "2.20241201.00.00",
+      hl: "id",
+      gl: "ID",
+    },
+  };
+
+  // Gunakan endpoint JSON resmi Innertube /youtubei/v1/next agar cepat & andal dari IP edge Cloudflare
+  const nextRes = await safeFetchText(
+    "https://www.youtube.com/youtubei/v1/next?prettyPrint=false",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        context: ytClientContext,
+        videoId,
+      }),
+    },
+    9500
+  );
+
+  if (!nextRes.ok || !nextRes.text) {
     return {
       ok: false,
       status: 502,
@@ -742,15 +835,20 @@ async function searchYouTubePreset(videoId) {
     };
   }
 
-  const playerResp = extractBalancedJson(watchRes.text, "var ytInitialPlayerResponse =")
-    || extractBalancedJson(watchRes.text, "ytInitialPlayerResponse =");
-  const initialData = extractBalancedJson(watchRes.text, "var ytInitialData =")
-    || extractBalancedJson(watchRes.text, "ytInitialData =");
+  let initialData;
+  try {
+    initialData = JSON.parse(nextRes.text);
+  } catch {
+    return {
+      ok: false,
+      status: 502,
+      code: "UPSTREAM_ERROR",
+      error: "Respons metadata YouTube tidak dapat dibaca.",
+    };
+  }
 
-  const playStatus = playerResp?.playabilityStatus?.status || "";
-  const details = playerResp?.videoDetails;
-
-  if (!details?.videoId || playStatus === "ERROR" || playStatus === "LOGIN_REQUIRED") {
+  const parsedMeta = parseYouTubeNextMetadata(initialData);
+  if (!parsedMeta.title && !parsedMeta.channelId) {
     return {
       ok: false,
       status: 404,
@@ -759,12 +857,11 @@ async function searchYouTubePreset(videoId) {
     };
   }
 
-  const title = details.title || "Video YouTube";
-  const author = details.author || "Kreator YouTube";
-  const channelId = details.channelId || "";
-  const description = details.shortDescription || "";
-  const thumbs = details.thumbnail?.thumbnails || [];
-  const thumbnail = thumbs.length ? thumbs[thumbs.length - 1].url : `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  const title = parsedMeta.title || "Video YouTube";
+  const author = parsedMeta.author || "Kreator YouTube";
+  const channelId = parsedMeta.channelId || "";
+  const description = parsedMeta.description || "";
+  const thumbnail = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
   const candidates = [];
   const sourcesChecked = { caption: true, bio: false, comments: false };
@@ -772,80 +869,85 @@ async function searchYouTubePreset(videoId) {
   // 1. Caption / Deskripsi Video
   candidates.push(...extractRawLinksWithContext(`${title}\n${description}`, "Caption", "Deskripsi Video"));
 
-  // Ambil pula redirect URL di deskripsi terstruktur bila ada link yang terpotong di teks biasa
-  if (initialData) {
-    const dataStr = JSON.stringify(initialData);
-    for (const rm of dataStr.matchAll(/https?:\/\/www\.youtube\.com\/redirect\?[^"\\]+event=video_description[^"\\]+/g)) {
-      const target = unwrapRedirectUrl(rm[0]);
-      if (isSafePublicUrl(target)) {
-        candidates.push({
-          url: target,
-          source: "Caption",
-          sourceDetail: "Deskripsi Video",
-          contextNorm: normalizeStylizedText(description),
-          lineNorm: "",
-          itemNumber: null,
-        });
-      }
+  // Cadangan redirect URL di payload JSON deskripsi
+  for (const rm of nextRes.text.matchAll(/https?:\/\/www\.youtube\.com\/redirect\?[^"\\]+event=video_description[^"\\]+/g)) {
+    const target = unwrapRedirectUrl(rm[0]);
+    if (isSafePublicUrl(target)) {
+      candidates.push({
+        url: target,
+        source: "Caption",
+        sourceDetail: "Deskripsi Video",
+        contextNorm: normalizeStylizedText(description),
+        lineNorm: "",
+        itemNumber: null,
+      });
     }
   }
 
-  // 2 & 3. Jalankan pengambilan Bio Channel & Komentar Video secara paralel
-  const apiKey = watchRes.text.match(/"INNERTUBE_API_KEY"\s*:\s*"([^"]+)"/)?.[1] || "";
-  const commentTokens = initialData ? collectCommentTokens(initialData) : [];
+  // 2 & 3. Jalankan pengambilan Bio Channel (/youtubei/v1/browse) & Komentar Video secara paralel
+  const commentTokens = collectCommentTokens(initialData);
 
   const bioPromise = channelId
-    ? safeFetchText(`https://www.youtube.com/channel/${encodeURIComponent(channelId)}/about?hl=id`, {}, 6500)
+    ? safeFetchText(
+        "https://www.youtube.com/youtubei/v1/browse?prettyPrint=false",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            context: ytClientContext,
+            browseId: channelId,
+          }),
+        },
+        6500
+      )
     : Promise.resolve(null);
 
-  const commentsPromise =
-    apiKey && commentTokens.length
-      ? safeFetchText(
-          `https://www.youtube.com/youtubei/v1/next?key=${encodeURIComponent(apiKey)}&prettyPrint=false`,
-          {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-              context: {
-                client: {
-                  clientName: "WEB",
-                  clientVersion: "2.20241201.00.00",
-                  hl: "id",
-                  gl: "ID",
-                },
-              },
-              continuation: commentTokens[0],
-            }),
-          },
-          7500
-        )
-      : Promise.resolve(null);
+  const commentsPromise = commentTokens.length
+    ? safeFetchText(
+        "https://www.youtube.com/youtubei/v1/next?prettyPrint=false",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            context: ytClientContext,
+            continuation: commentTokens[0],
+          }),
+        },
+        7500
+      )
+    : Promise.resolve(null);
 
   const [bioRes, commentsRes] = await Promise.all([bioPromise, commentsPromise]);
 
   // Proses Bio Channel
   if (bioRes?.ok && bioRes.text) {
     sourcesChecked.bio = true;
-    const metaDesc = bioRes.text.match(/<meta\s+name="description"\s+content="([^"]*)"/i)?.[1] || "";
-    candidates.push(...extractRawLinksWithContext(metaDesc, "Bio", "Bio Channel"));
-
-    for (const lm of bioRes.text.matchAll(/"channelExternalLinkViewModel"\s*:\s*\{[\s\S]{0,500}?"content"\s*:\s*"([^"]+)"[\s\S]{0,500}?"content"\s*:\s*"([^"]+)"/g)) {
-      const a = decodeHtmlEntities(lm[1]);
-      const b = decodeHtmlEntities(lm[2]);
-      const linkPart = /\.[a-z]{2,}/i.test(b) ? b : a;
-      const titlePart = linkPart === b ? a : b;
-      const fullLink = /^https?:\/\//i.test(linkPart) ? linkPart : `https://${linkPart}`;
-      if (isSafePublicUrl(fullLink)) {
-        candidates.push({
-          url: unwrapRedirectUrl(fullLink),
-          source: "Bio",
-          sourceDetail: "Tautan Bio Channel",
-          contextNorm: normalizeStylizedText(`${titlePart} ${metaDesc}`),
-          lineNorm: normalizeStylizedText(titlePart),
-          customTitle: titlePart.length <= 60 ? titlePart : "",
-          itemNumber: null,
-        });
+    try {
+      const bioJson = JSON.parse(bioRes.text);
+      const chDesc = bioJson?.metadata?.channelMetadataRenderer?.description || "";
+      if (chDesc) {
+        candidates.push(...extractRawLinksWithContext(chDesc, "Bio", "Bio Channel"));
       }
+      for (const lm of bioRes.text.matchAll(/"channelExternalLinkViewModel"\s*:\s*\{[\s\S]{0,500}?"content"\s*:\s*"([^"]+)"[\s\S]{0,500}?"content"\s*:\s*"([^"]+)"/g)) {
+        const a = decodeHtmlEntities(lm[1]);
+        const b = decodeHtmlEntities(lm[2]);
+        const linkPart = /\.[a-z]{2,}/i.test(b) ? b : a;
+        const titlePart = linkPart === b ? a : b;
+        const fullLink = /^https?:\/\//i.test(linkPart) ? linkPart : `https://${linkPart}`;
+        if (isSafePublicUrl(fullLink)) {
+          candidates.push({
+            url: unwrapRedirectUrl(fullLink),
+            source: "Bio",
+            sourceDetail: "Tautan Bio Channel",
+            contextNorm: normalizeStylizedText(`${titlePart} ${chDesc}`),
+            lineNorm: normalizeStylizedText(titlePart),
+            customTitle: titlePart.length <= 60 ? titlePart : "",
+            itemNumber: null,
+          });
+        }
+      }
+    } catch {
+      // Abaikan
     }
   }
 
