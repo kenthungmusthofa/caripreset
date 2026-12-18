@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08161f" />
+  <title>CariPreset — Pencari Preset 5 MB &amp; XML Video · Haikal Fadhili</title>
+  <meta
+    name="description"
+    content="Temukan tautan preset Alight Motion (di bawah 5 MB) dan file XML otomatis dari caption, bio, serta komentar video TikTok atau YouTube. Bagian dari ekosistem Liquid Glass Haikal Fadhili."
+  />
+
+  <!-- Inisialisasi tema, atmosfer, dan karakter kaca persis seperti Portofolio agar bebas kedip -->
+  <script>
+    (function () {
+      const root = document.documentElement;
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem("hf-tampilan") || "{}") || {};
+      } catch (_) {}
+      const sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const tema = saved.tema === "terang" || saved.tema === "gelap" ? saved.tema : (sysDark ? "gelap" : "terang");
+      const latar = ["lautan", "hutan", "senja", "malam"].includes(saved.latar) ? saved.latar : "lautan";
+      const ua = navigator.userAgent || "";
+      const isChromium = (Boolean(window.chrome) || /Chrome\/|Chromium\/|CriOS\/|Edg\//.test(ua)) && !/Firefox\/|FxiOS\//.test(ua);
+      const canRefract = typeof CSS !== "undefined" && CSS.supports && CSS.supports("backdrop-filter", "url(#refraksi)") && isChromium;
+      const lowPower = (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4) ||
+                       (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4);
+      if (lowPower) root.dataset.ringan = "ya";
+      const pilihanKaca = ["otomatis", "clear", "frosted", "blur"].includes(saved.kaca) ? saved.kaca : "otomatis";
+      const kacaAktif = pilihanKaca === "otomatis" ? (lowPower ? "blur" : (canRefract ? "clear" : "blur")) : pilihanKaca;
+      root.dataset.tema = tema;
+      root.dataset.latar = latar;
+      root.dataset.kaca = kacaAktif;
+      root.dataset.refraksi = canRefract && !(lowPower && pilihanKaca === "otomatis") ? "ya" : "tidak";
+      if (saved.gerak === "jeda") root.dataset.gerak = "jeda";
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./style.css?v=20261218-v1" />
+</head>
+<body>
+  <a class="skip" href="#utama">Langsung ke pencarian preset</a>
+
+  <!-- Filter SVG Refraksi Optik Liquid Glass & Kumpulan Simbol Ikon (Selaras 100% dengan Portofolio) -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <filter id="refraksi" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="11" result="riak" />
+        <feGaussianBlur in="riak" stdDeviation="3" result="riak-halus" />
+        <feFlood flood-color="#808080" x="9%" y="14%" width="82%" height="72%" result="tengah" />
+        <feGaussianBlur in="tengah" stdDeviation="9" x="0" y="0" width="100%" height="100%" result="tengah-lembut" />
+        <feComposite in="tengah-lembut" in2="riak-halus" operator="over" result="peta" />
+        <feDisplacementMap in="SourceGraphic" in2="peta" scale="46" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+
+      <symbol id="gelombang" viewBox="0 0 360 220">
+        <g fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M-20 180 C 60 120, 130 210, 210 130 S 310 40, 390 85" />
+          <path d="M-20 192 C 66 132, 136 218, 216 140 S 314 52, 390 98" opacity=".82" />
+          <path d="M-20 204 C 72 144, 142 226, 222 150 S 318 64, 390 111" opacity=".64" />
+          <path d="M-20 216 C 78 156, 148 234, 228 160 S 322 76, 390 124" opacity=".46" />
+          <path d="M-20 168 C 54 108, 124 202, 204 120 S 306 28, 390 72" opacity=".7" />
+          <path d="M-20 156 C 48 96, 118 194, 198 110 S 302 16, 390 59" opacity=".48" />
+        </g>
+      </symbol>
+
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" />
+        </g>
+      </symbol>
+
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.5 8.5 0 1 0 10.8 10.8Z" />
+      </symbol>
+
+      <symbol id="i-sparkles" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m12 3 1.9 4.9L18.8 9.8l-4.9 1.9L12 16.6l-1.9-4.9-4.9-1.9 4.9-1.9L12 3Zm6.5 12 .9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1ZM5.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" />
+      </symbol>
+
+      <symbol id="i-arrow-left" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6" />
+      </symbol>
+
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16 16 4.5 4.5" />
+        </g>
+      </symbol>
+
+      <symbol id="i-paste" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 4.5h6a1.5 1.5 0 0 1 1.5 1.5v.5h1.3A2.2 2.2 0 0 1 20 8.7v10.6a2.2 2.2 0 0 1-2.2 2.2H6.2A2.2 2.2 0 0 1 4 19.3V8.7a2.2 2.2 0 0 1 2.2-2.2h1.3V6A1.5 1.5 0 0 1 9 4.5Z" />
+          <path d="M9 12h6M9 15.8h4.2" />
+        </g>
+      </symbol>
+
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a4.5 4.5 0 0 0 6.36.32l2.32-2.32a4.5 4.5 0 0 0-6.36-6.36l-1.35 1.34" />
+          <path d="M14 11a4.5 4.5 0 0 0-6.36-.32l-2.32 2.32a4.5 4.5 0 0 0 6.36 6.36l1.34-1.34" />
+        </g>
+      </symbol>
+
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="11" height="11" rx="2.2" />
+          <path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5" />
+        </g>
+      </symbol>
+
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5" />
+      </symbol>
+
+      <symbol id="i-external" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
+      </symbol>
+
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
+      </symbol>
+
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.8 2.8 19.5a1.4 1.4 0 0 0 1.2 2.1h16a1.4 1.4 0 0 0 1.2-2.1L12 3.8Z" />
+          <path d="M12 9.5v4.6M12 17.4h.01" />
+        </g>
+      </symbol>
+
+      <symbol id="i-keyframe" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" d="M12 3.5 20.5 12 12 20.5 3.5 12 12 3.5Z" />
+        <path fill="currentColor" opacity=".32" d="M12 7.6 16.4 12 12 16.4 7.6 12 12 7.6Z" />
+      </symbol>
+
+      <symbol id="i-xml" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m8 8-4.5 4L8 16M16 8l4.5 4L16 16M13.6 6.5l-3.2 11" />
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Latar Atmosfer Hidup: Mesh Gradien + 6 Blob Cahaya + 7 Bentuk Refraksi Geometris (Identik dengan Portofolio) -->
+  <div class="atmosfer" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <span class="blob b4"></span>
+    <span class="blob b5"></span>
+    <span class="blob b6"></span>
+
+    <div class="parallax-layer">
+      <span class="bentuk s1"></span>
+      <span class="bentuk s2"></span>
+      <span class="bentuk s4"></span>
+    </div>
+    <div class="parallax-layer">
+      <span class="bentuk s3"></span>
+      <span class="bentuk s5"></span>
+      <span class="bentuk s6"></span>
+      <span class="bentuk s7"></span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- ================= FLOATING CAPSULE NAVBAR ================= -->
+    <div class="top-shell" id="topShell">
+      <header class="top glass">
+        <a class="brand" href="https://haikalfadhili.pages.dev/#karya" data-portfolio-link aria-label="CariPreset — Bagian dari Portofolio Haikal Fadhili">
+          <img src="./assets/favicon.svg" width="36" height="36" alt="" />
+          <span class="brand-text">CariPreset<span class="brand-dot">.</span></span>
+        </a>
+
+        <div class="top-center-pills" aria-hidden="true">
+          <span class="top-meta-chip">Preset 5 MB</span>
+          <span class="top-meta-chip">File XML</span>
+        </div>
+
+        <div class="top-actions">
+          <a class="cmd-pill" href="https://haikalfadhili.pages.dev/#karya" data-portfolio-link title="Kembali ke Portofolio Haikal Fadhili">
+            <svg class="ikon" aria-hidden="true"><use href="#i-arrow-left" /></svg>
+            <span>Portofolio</span>
+          </a>
+
+          <button
+            type="button"
+            class="icon-btn studio-btn"
+            id="studioToggleBtn"
+            aria-label="Kustomisasi Gaya Kaca &amp; Atmosfer"
+            aria-expanded="false"
+            aria-controls="studioPopover"
+            title="Kustomisasi Liquid Glass &amp; Atmosfer"
+          >
+            <svg class="ikon" aria-hidden="true"><use href="#i-sparkles" /></svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn theme"
+            id="themeQuickBtn"
+            aria-label="Ganti tema terang atau gelap"
+            title="Ganti tema terang / gelap"
+          >
+            <svg class="ikon ikon-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+            <svg class="ikon ikon-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Popover Studio Liquid Glass Live (Sinkron dengan Portofolio melalui localStorage "hf-tampilan") -->
+      <section
+        class="studio-popover glass"
+        id="studioPopover"
+        aria-label="Studio Tampilan Liquid Glass"
+        hidden
+      >
+        <div class="studio-head">
+          <div>
+            <strong>Studio Liquid Glass</strong>
+            <small id="info-kaca">Aktif: mendeteksi kemampuan kaca...</small>
+          </div>
+          <button type="button" class="icon-btn studio-close" id="studioCloseBtn" aria-label="Tutup panel tampilan">
+            <svg class="ikon" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </div>
+
+        <div class="studio-group">
+          <span class="studio-label">Mode cahaya</span>
+          <div class="segmen studio-segmen" style="--jumlah: 3; --indeks: 0" role="radiogroup" aria-label="Mode cahaya">
+            <span class="segmen-indikator" aria-hidden="true"></span>
+            <label class="segmen-item">
+              <input type="radio" name="hf-tema" value="otomatis" />
+              <span>Otomatis</span>
+            </label>
+            <label class="segmen-item">
+              <input type="radio" name="hf-tema" value="terang" />
+              <span>Terang</span>
+            </label>
+            <label class="segmen-item">
+              <input type="radio" name="hf-tema" value="gelap" />
+              <span>Gelap</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <span class="studio-label">Karakter kaca</span>
+          <div class="studio-tiles" role="radiogroup" aria-label="Karakter kaca">
+            <label class="tile-mini">
+              <input type="radio" name="hf-kaca" value="otomatis" checked />
+              <span class="tile-box">
+                <strong>Otomatis</strong>
+                <small>Clear bila didukung</small>
+              </span>
+            </label>
+            <label class="tile-mini">
+              <input type="radio" name="hf-kaca" value="clear" />
+              <span class="tile-box">
+                <strong>Clear</strong>
+                <small>Refraksi tepi optik</small>
+              </span>
+            </label>
+            <label class="tile-mini">
+              <input type="radio" name="hf-kaca" value="frosted" />
+              <span class="tile-box">
+                <strong>Frosted</strong>
+                <small>Buram berbutir halus</small>
+              </span>
+            </label>
+            <label class="tile-mini">
+              <input type="radio" name="hf-kaca" value="blur" />
+              <span class="tile-box">
+                <strong>Blur</strong>
+                <small>Lembut bernuansa hangat</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <span class="studio-label">Atmosfer latar</span>
+          <div class="atmo-pills" role="radiogroup" aria-label="Atmosfer latar">
+            <label class="atmo-choice">
+              <input type="radio" name="hf-latar" value="lautan" checked />
+              <span><i class="swatch sw-lautan"></i>Lautan</span>
+            </label>
+            <label class="atmo-choice">
+              <input type="radio" name="hf-latar" value="hutan" />
+              <span><i class="swatch sw-hutan"></i>Hutan</span>
+            </label>
+            <label class="atmo-choice">
+              <input type="radio" name="hf-latar" value="senja" />
+              <span><i class="swatch sw-senja"></i>Senja</span>
+            </label>
+            <label class="atmo-choice">
+              <input type="radio" name="hf-latar" value="malam" />
+              <span><i class="swatch sw-malam"></i>Malam</span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= PANGGUNG UTAMA CARIPRESET ================= -->
+    <main class="main-stage" id="utama" tabindex="-1">
+      <!-- Konsol Pencarian Liquid Glass -->
+      <section class="workspace glass" aria-labelledby="stageTitle">
+        <svg class="workspace-waves" aria-hidden="true"><use href="#gelombang" /></svg>
+
+        <div class="head-copy">
+          <div class="status-pill glass-chip">
+            <span class="status-pulse" aria-hidden="true"></span>
+            <span>Memindai Caption &middot; Bio Kreator &middot; Komentar Video</span>
+          </div>
+
+          <p class="editorial-kicker">PENCARI PRESET MOTION &middot; EKOSISTEM LIQUID GLASS</p>
+
+          <h1 class="stage-title" id="stageTitle">
+            Cari Preset <span class="title-accent">5 MB &amp; XML.</span>
+          </h1>
+
+          <p class="stage-lead">
+            Tempel link video TikTok atau YouTube untuk mengekstrak tautan preset Alight Motion (di bawah 5 MB)
+            maupun file XML dari caption, bio, dan komentar secara otomatis.
+          </p>
+        </div>
+
+        <!-- Formulir Input Link + Tombol "Tempel" + Tombol "Cari Preset" -->
+        <form class="search-form" id="searchForm" novalidate>
+          <label class="sr-only" for="videoUrlInput">Link video TikTok atau YouTube</label>
+
+          <div class="search-bar">
+            <div class="input-capsule" id="inputCapsule">
+              <span class="input-lead-icon" aria-hidden="true">
+                <svg class="ikon"><use href="#i-link" /></svg>
+              </span>
+
+              <input
+                type="url"
+                id="videoUrlInput"
+                name="url"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Tempel link video TikTok atau YouTube di sini..."
+                aria-describedby="formatHint"
+              />
+
+              <span class="detected-platform" id="detectedPlatform" hidden></span>
+
+              <button
+                type="button"
+                class="clear-input-btn"
+                id="clearInputBtn"
+                aria-label="Kosongkan kolom link"
+                title="Hapus teks"
+                hidden
+              >
+                <svg class="ikon" aria-hidden="true"><use href="#i-close" /></svg>
+              </button>
+
+              <button
+                type="button"
+                class="btn paste-btn"
+                id="pasteBtn"
+                title="Ambil tautan dari clipboard perangkat"
+              >
+                <svg class="ikon" aria-hidden="true"><use href="#i-paste" /></svg>
+                <span>Tempel</span>
+              </button>
+            </div>
+
+            <button type="submit" class="btn primary search-submit-btn" id="searchBtn">
+              <svg class="ikon" aria-hidden="true"><use href="#i-search" /></svg>
+              <span id="searchBtnLabel">Cari Preset</span>
+            </button>
+          </div>
+
+          <div class="search-meta-bar" id="formatHint">
+            <div class="supported-list">
+              <span class="meta-label">Mendukung:</span>
+              <span class="mini-chip">YouTube &amp; Shorts</span>
+              <span class="mini-chip">TikTok &amp; vt.tiktok</span>
+            </div>
+            <div class="scan-scope-pills" aria-label="Sumber yang diperiksa">
+              <span>Caption</span>
+              <span>Bio</span>
+              <span>Komentar</span>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- ================= AREA STATUS & HASIL PENCARIAN ================= -->
+      <div class="output-zone" id="outputZone">
+        <!-- 1. LOADING STATE -->
+        <section class="state-panel glass" id="loadingState" role="status" aria-live="polite" hidden>
+          <div class="loading-header">
+            <div class="pulse-ring" aria-hidden="true">
+              <span class="spinner"></span>
+            </div>
+            <div class="loading-copy">
+              <strong id="loadingTitle">Mencari link preset dan XML...</strong>
+              <p id="loadingSub">Memeriksa caption, bio kreator, dan komentar pada video tersebut.</p>
+            </div>
+          </div>
+
+          <div class="scan-steps" aria-hidden="true">
+            <span class="scan-step is-scanning"><i class="step-dot"></i>Caption / Deskripsi</span>
+            <span class="scan-step is-scanning"><i class="step-dot"></i>Bio Kreator</span>
+            <span class="scan-step is-scanning"><i class="step-dot"></i>Komentar Video</span>
+          </div>
+
+          <div class="skeleton-grid" aria-hidden="true">
+            <div class="skeleton-card">
+              <div class="sk-row"><span class="sk-pill"></span><span class="sk-tag"></span></div>
+              <div class="sk-line sk-w70"></div>
+              <div class="sk-line sk-w90"></div>
+              <div class="sk-actions"><span class="sk-btn"></span><span class="sk-btn"></span></div>
+            </div>
+            <div class="skeleton-card">
+              <div class="sk-row"><span class="sk-pill"></span><span class="sk-tag"></span></div>
+              <div class="sk-line sk-w60"></div>
+              <div class="sk-line sk-w85"></div>
+              <div class="sk-actions"><span class="sk-btn"></span><span class="sk-btn"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ERROR STATE (LINK TIDAK VALID / GAGAL DIAKSES) -->
+        <section class="state-panel state-error glass" id="errorState" role="alert" hidden>
+          <div class="state-icon error-icon" aria-hidden="true">
+            <svg class="ikon"><use href="#i-alert" /></svg>
+          </div>
+          <div class="state-body">
+            <h2 class="state-heading" id="errorHeading">Link tidak valid</h2>
+            <p class="state-text" id="errorMessage">
+              Pastikan Anda menempel tautan video TikTok atau YouTube yang benar.
+            </p>
+            <div class="example-formats">
+              <code>youtube.com/watch?v=...</code>
+              <code>youtu.be/...</code>
+              <code>tiktok.com/@kreator/video/...</code>
+              <code>vt.tiktok.com/...</code>
+            </div>
+          </div>
+          <div class="state-actions">
+            <button type="button" class="btn" id="retryInputBtn">
+              <span>Perbaiki Link</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. EMPTY STATE ("PRESET TIDAK DITEMUKAN") -->
+        <section class="state-panel state-empty glass" id="emptyState" role="status" aria-live="polite" hidden>
+          <div class="state-icon empty-icon" aria-hidden="true">
+            <svg class="ikon"><use href="#i-search" /></svg>
+          </div>
+          <div class="state-body">
+            <h2 class="state-heading">Preset tidak ditemukan</h2>
+            <p class="state-text" id="emptyMessage">
+              Kami sudah memindai caption, bio, dan komentar video ini, namun tidak ditemukan tautan preset 5 MB maupun file XML.
+            </p>
+            <div class="checked-badges" id="emptyCheckedBadges"></div>
+          </div>
+          <div class="state-actions">
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn"
+              id="emptyOpenVideoLink"
+              hidden
+            >
+              <span>Lihat Video Asli</span>
+              <svg class="ikon" aria-hidden="true"><use href="#i-external" /></svg>
+            </a>
+            <button type="button" class="btn" id="tryAnotherBtn">
+              <span>Cari Link Lain</span>
+            </button>
+          </div>
+
+          <!-- Alat Bantu Opsional: Ekstrak dari Teks Caption/Komentar bila Kreator Menyembunyikan atau TikTok Membatasi -->
+          <details class="manual-extract-box" id="manualExtractDetails">
+            <summary>Salin teks komentar atau bio secara manual? Ekstrak link-nya di sini</summary>
+            <div class="manual-extract-inner">
+              <textarea
+                id="manualTextInput"
+                rows="3"
+                placeholder="Tempel teks caption, bio, atau komentar yang berisi link alight.link / Google Drive / MediaFire..."
+              ></textarea>
+              <button type="button" class="btn primary btn-compact" id="manualExtractBtn">
+                <svg class="ikon" aria-hidden="true"><use href="#i-sparkles" /></svg>
+                <span>Ekstrak dari Teks</span>
+              </button>
+            </div>
+          </details>
+        </section>
+
+        <!-- 4. RESULTS STATE (DAFTAR KARTU PRESET & XML) -->
+        <section class="results-section" id="resultsSection" aria-live="polite" hidden>
+          <!-- Ringkasan Video & Filter Kategori Hasil -->
+          <div class="results-bar glass">
+            <div class="video-summary">
+              <img
+                src=""
+                alt=""
+                class="video-thumb"
+                id="resultThumb"
+                width="96"
+                height="64"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                hidden
+              />
+              <div class="video-meta">
+                <div class="video-meta-top">
+                  <span class="platform-pill" id="resultPlatform">YouTube</span>
+                  <span class="video-author" id="resultAuthor">@kreator</span>
+                  <span class="result-count-pill" id="resultCountSummary">0 tautan ditemukan</span>
+                </div>
+                <h2 class="video-title" id="resultVideoTitle">Judul Video</h2>
+              </div>
+            </div>
+
+            <div
+              class="segmen result-filter"
+              id="resultFilter"
+              role="tablist"
+              aria-label="Saring jenis tautan"
+              style="--jumlah: 3; --indeks: 0"
+            >
+              <span class="segmen-indikator" aria-hidden="true"></span>
+              <button type="button" class="seg-btn active" data-filter="all" role="tab" aria-selected="true" id="filterAllBtn">
+                Semua <small id="countAll">0</small>
+              </button>
+              <button type="button" class="seg-btn" data-filter="Preset" role="tab" aria-selected="false" id="filterPresetBtn">
+                Preset <small id="countPreset">0</small>
+              </button>
+              <button type="button" class="seg-btn" data-filter="XML" role="tab" aria-selected="false" id="filterXmlBtn">
+                XML <small id="countXml">0</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- Grid Daftar Kartu Preset / XML -->
+          <div class="cards-grid" id="cardsGrid"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer Selaras dengan Portofolio -->
+    <footer class="foot">
+      <div class="foot-left">
+        <span>&copy; <span id="yearNow"></span> <strong>Haikal Fadhili</strong>. Dirancang dalam ekosistem Liquid Glass.</span>
+      </div>
+      <div class="foot-right">
+        <a href="https://haikalfadhili.pages.dev/#karya" data-portfolio-link class="top-jump">
+          <span>Lihat Karya Lainnya &nearr;</span>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Kapsul Melayang -->
+  <div class="toast glass" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./script.js?v=20261218-v1"></script>
+</body>
+</html>

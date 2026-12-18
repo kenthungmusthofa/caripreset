@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="cpBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2ea6bc"/>
+      <stop offset="52%" stop-color="#146378"/>
+      <stop offset="100%" stop-color="#0d394c"/>
+    </linearGradient>
+    <linearGradient id="cpRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#8fdfee" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="cpGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#bfeff8" stop-opacity="0.76"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#cpBg)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="17.5" fill="none" stroke="url(#cpRim)" stroke-width="1.2"/>
+  <circle cx="48" cy="15" r="11" fill="#8fdfee" opacity="0.22"/>
+  <!-- Berlian Keyframe Motion + Lensa Pencari Kaca -->
+  <path d="M29 19.5 38.5 29 29 38.5 19.5 29Z" fill="#8fdfee" opacity="0.28"/>
+  <path d="M29 23.2 34.8 29 29 34.8 23.2 29Z" fill="#8fdfee"/>
+  <circle cx="29" cy="29" r="13.2" fill="none" stroke="url(#cpGlass)" stroke-width="3.6"/>
+  <path d="m38.8 38.8 8.4 8.4" fill="none" stroke="url(#cpGlass)" stroke-width="4.2" stroke-linecap="round"/>
+</svg>
