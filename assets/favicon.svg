@@ -1,26 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="cpBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2ea6bc"/>
-      <stop offset="52%" stop-color="#146378"/>
-      <stop offset="100%" stop-color="#0d394c"/>
+    <linearGradient id="cpBg" x1="4" y1="4" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="50%" stop-color="#3b2d85"/>
+      <stop offset="100%" stop-color="#141132"/>
     </linearGradient>
-    <linearGradient id="cpRim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+    <radialGradient id="cpGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(49 14) rotate(135) scale(28)">
+      <stop offset="0%" stop-color="#f0abfc" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#f0abfc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cpRim" x1="3" y1="3" x2="61" y2="61" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
       <stop offset="50%" stop-color="#ffffff" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#8fdfee" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.62"/>
     </linearGradient>
-    <linearGradient id="cpGlass" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
-      <stop offset="100%" stop-color="#bfeff8" stop-opacity="0.76"/>
+    <linearGradient id="cpLoupe" x1="15" y1="15" x2="49" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#a5f3fc" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="cpDiamond" x1="22" y1="21" x2="36" y2="37" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="100%" stop-color="#f472b6"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#cpBg)"/>
-  <rect x="2.5" y="2.5" width="59" height="59" rx="17.5" fill="none" stroke="url(#cpRim)" stroke-width="1.2"/>
-  <circle cx="48" cy="15" r="11" fill="#8fdfee" opacity="0.22"/>
-  <!-- Berlian Keyframe Motion + Lensa Pencari Kaca -->
-  <path d="M29 19.5 38.5 29 29 38.5 19.5 29Z" fill="#8fdfee" opacity="0.28"/>
-  <path d="M29 23.2 34.8 29 29 34.8 23.2 29Z" fill="#8fdfee"/>
-  <circle cx="29" cy="29" r="13.2" fill="none" stroke="url(#cpGlass)" stroke-width="3.6"/>
-  <path d="m38.8 38.8 8.4 8.4" fill="none" stroke="url(#cpGlass)" stroke-width="4.2" stroke-linecap="round"/>
+
+  <!-- Tile Dasar Cyber-Cyan & Amethyst Motion Liquid Glass -->
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#cpBg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#cpGlow)"/>
+  <rect x="2.6" y="2.6" width="58.8" height="58.8" rx="16.4" stroke="url(#cpRim)" stroke-width="1.25"/>
+
+  <!-- Kurva Bezier Motion Halus di Belakang Lensa -->
+  <path d="M11 38C18 38 20 20 29 29C38 38 40 20 51 20" stroke="#e879f9" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Kaca Lensa Pencari -->
+  <circle cx="28.5" cy="28.5" r="14.2" fill="#ffffff" fill-opacity="0.1"/>
+  <!-- Berlian Keyframe Motion (Preset 5 MB) + Sudut XML di Dalam Lensa -->
+  <path d="M28.5 19.5L37.5 28.5L28.5 37.5L19.5 28.5Z" fill="url(#cpDiamond)" fill-opacity="0.32"/>
+  <path d="M28.5 22.8L34.2 28.5L28.5 34.2L22.8 28.5Z" fill="url(#cpDiamond)" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M20.8 25.5L18.2 28.5L20.8 31.5M36.2 25.5L38.8 28.5L36.2 31.5" stroke="#ffffff" stroke-opacity="0.88" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Cincin & Gagang Lensa Kaca Spekular -->
+  <circle cx="28.5" cy="28.5" r="14.2" stroke="url(#cpLoupe)" stroke-width="3.6"/>
+  <path d="M39 39L49.2 49.2" stroke="url(#cpLoupe)" stroke-width="4.6" stroke-linecap="round"/>
 </svg>
